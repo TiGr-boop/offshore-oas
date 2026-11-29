@@ -14,6 +14,8 @@ def start_chainlit():
             "chainlit",
             "run",
             str(app_path),
+            "--host",
+            "0.0.0.0",
             "--port",
             "8000",
         ],

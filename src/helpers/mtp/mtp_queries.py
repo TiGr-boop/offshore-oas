@@ -86,6 +86,7 @@ def list_data_assemblies(module: str) -> list[str]:
     }
     return data_assemblies["data_assemblies"]
 
+
 def list_signals(module: str, da_name: str) -> list[str]:
     if not _cache:
         load()

@@ -15,6 +15,7 @@ def list_data_assemblies(module: str):
     """List data assemblies of a module."""
     return mtp_queries.list_data_assemblies(module)
 
+
 @mcp.tool()
 def list_signals(module: str, da_name: str):
     """List signals of a data assembly."""

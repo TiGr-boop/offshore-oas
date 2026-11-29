@@ -30,10 +30,14 @@ async def main() -> None:
             print(f"--- {name}({args}){' [FEHLER]' if is_error else ''}\n{text}\n")
 
         await call("list_modules")
-        first = "Ammonika"
-        await call("get_module_overview", module=first)
-        await call("describe_data_assembly", module=first, da_name="p7001")
-        await call("describe_signal", module=first, da_name="p7001", signal="OSLevel")
+        test_module = "Ammonika"
+        await call("get_module_overview", module=test_module)
+        test_da = "p7001"
+        await call("describe_data_assembly", module=test_module, da_name=test_da)
+        test_signal = "OSLevel"
+        await call(
+            "describe_signal", module=test_module, da_name=test_da, signal=test_signal
+        )
 
 
 if __name__ == "__main__":
