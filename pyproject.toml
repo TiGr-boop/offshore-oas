@@ -5,6 +5,7 @@ requires-python = "==3.12.*"
 dependencies = [
     "asyncua>=1.1.5",
     "chainlit==2.3.0",
+    "influxdb-client>=1.49",
     "lxml",
     "mcp[cli]>=2.3.0",
     "numpy",

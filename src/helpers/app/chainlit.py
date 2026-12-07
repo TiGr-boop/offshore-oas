@@ -1,20 +1,20 @@
 import asyncio
 
 import chainlit as cl
-from agent import SYSTEM_PROMPT, MTP_MCP_Toolbox
+from agent import SYSTEM_PROMPT, MCP_Toolbox
 from llm import call_llm
 
-_toolbox: MTP_MCP_Toolbox | None = None
+_toolbox: MCP_Toolbox | None = None
 _toolbox_lock = asyncio.Lock()
 
 LLM_MODEL = "qwen3.8:27b"
 
 
-async def get_toolbox() -> MTP_MCP_Toolbox:
+async def get_toolbox() -> MCP_Toolbox:
     global _toolbox
     async with _toolbox_lock:
         if _toolbox is None:
-            toolbox = MTP_MCP_Toolbox()
+            toolbox = MCP_Toolbox()
             await toolbox.start_server()
             _toolbox = toolbox
     return _toolbox

@@ -2,7 +2,7 @@ import json
 from typing import Any
 
 import chainlit as cl
-from agent import SYSTEM_PROMPT, MTP_MCP_Toolbox
+from agent import SYSTEM_PROMPT, MCP_Toolbox
 from ollama import AsyncClient
 from openai import AsyncOpenAI
 
@@ -19,7 +19,7 @@ def is_openai_model(model: str) -> bool:
     return model.startswith(OPENAI_MODEL_PREFIXES)
 
 
-async def _run_tool(toolbox: MTP_MCP_Toolbox, name: str, arguments: Any) -> str:
+async def _run_tool(toolbox: MCP_Toolbox, name: str, arguments: Any) -> str:
     try:
         parsed_arguments = (
             json.loads(arguments) if isinstance(arguments, str) else arguments
@@ -37,7 +37,7 @@ async def _stream_ollama(
     prompt: str,
     model: str,
     msg: cl.Message,
-    toolbox: MTP_MCP_Toolbox,
+    toolbox: MCP_Toolbox,
     system_prompt: str = SYSTEM_PROMPT,
 ) -> str:
     messages: list[dict[str, Any]] = [
@@ -93,7 +93,7 @@ async def _stream_openai(
     prompt: str,
     model: str,
     msg: cl.Message,
-    toolbox: MTP_MCP_Toolbox,
+    toolbox: MCP_Toolbox,
     system_prompt: str = SYSTEM_PROMPT,
 ) -> str:
     if openai_client is None:
@@ -180,7 +180,7 @@ async def _stream_openai(
 async def call_llm(
     prompt: str,
     model: str,
-    toolbox: MTP_MCP_Toolbox,
+    toolbox: MCP_Toolbox,
     system_prompt: str = SYSTEM_PROMPT,
 ) -> str:
     msg = cl.Message(content="")

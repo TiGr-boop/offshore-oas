@@ -9,7 +9,11 @@ services:
       - "8000:8000"
     environment:
       OLLAMA_HOST: http://ollama:11434
-      OPCUA_URL: opc.tcp://opcua-mock:4840/h2mare-mock/
+      OPCUA_URL: ${OPCUA_URL:-opc.tcp://opcua-mock:4840/h2mare-mock/}
+      INFLUXDB_URL: http://influxdb:8086
+      INFLUXDB_TOKEN: ${INFLUXDB_TOKEN}
+      INFLUXDB_ORG: ${INFLUXDB_ORG:-offshore-oas}
+      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET:-prozessdaten}
     depends_on:
       - ollama
     command: sleep infinity
@@ -33,6 +37,53 @@ services:
       --endpoint opc.tcp://0.0.0.0:4840/h2mare-mock/ $$OPCUA_MOCK_ARGS'
     restart: unless-stopped
 
+  influxdb:
+    image: influxdb:2.7
+    container_name: offshore-oas-influxdb
+    ports:
+      - "8086:8086"
+    volumes:
+      - influxdb_data:/var/lib/influxdb2
+      - influxdb_config:/etc/influxdb2
+    environment:
+      # Erstinitialisierung, wirkt nur beim allerersten Start (leeres Volume)
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUXDB_ADMIN_USER:-admin}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUXDB_ADMIN_PASSWORD:?INFLUXDB_ADMIN_PASSWORD in .env setzen}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUXDB_ORG:-offshore-oas}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUXDB_BUCKET:-prozessdaten}
+      DOCKER_INFLUXDB_INIT_RETENTION: ${INFLUXDB_RETENTION:-0}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_TOKEN:?INFLUXDB_TOKEN in .env setzen}
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+  telegraf:
+    image: telegraf:1.36
+    container_name: offshore-oas-telegraf
+    command: telegraf --config /etc/telegraf/telegraf.conf --config-directory /etc/telegraf/telegraf.d
+    volumes:
+      - ./telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro
+      - ./telegraf/telegraf.d:/etc/telegraf/telegraf.d:ro
+    environment:
+      INFLUXDB_URL: http://influxdb:8086
+      INFLUXDB_TOKEN: ${INFLUXDB_TOKEN}
+      INFLUXDB_ORG: ${INFLUXDB_ORG:-offshore-oas}
+      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET:-prozessdaten}
+      OPCUA_URL: ${OPCUA_URL:-opc.tcp://opcua-mock:4840/h2mare-mock/}
+      OPCUA_SECURITY_POLICY: ${OPCUA_SECURITY_POLICY:-None}
+      OPCUA_SECURITY_MODE: ${OPCUA_SECURITY_MODE:-None}
+      OPCUA_AUTH_METHOD: ${OPCUA_AUTH_METHOD:-Anonymous}
+      OPCUA_USERNAME: ${OPCUA_USERNAME:-}
+      OPCUA_PASSWORD: ${OPCUA_PASSWORD:-}
+    depends_on:
+      influxdb:
+        condition: service_healthy
+    restart: unless-stopped
+
   ollama:
     image: ollama/ollama:latest
     container_name: offshore-oas-ollama
@@ -43,3 +94,5 @@ services:
 
 volumes:
   ollama_data:
+  influxdb_data:
+  influxdb_config:
