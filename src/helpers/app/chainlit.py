@@ -7,7 +7,7 @@ from llm import call_llm
 _toolbox: MTP_MCP_Toolbox | None = None
 _toolbox_lock = asyncio.Lock()
 
-LLM_MODEL = "llama3.2:3b"
+LLM_MODEL = "qwen3.8:27b"
 
 
 async def get_toolbox() -> MTP_MCP_Toolbox:

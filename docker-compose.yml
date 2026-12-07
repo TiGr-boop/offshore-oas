@@ -9,10 +9,30 @@ services:
       - "8000:8000"
     environment:
       OLLAMA_HOST: http://ollama:11434
+      OPCUA_URL: opc.tcp://opcua-mock:4840/h2mare-mock/
     depends_on:
       - ollama
     command: sleep infinity
   
+  opcua-mock:
+    build: .
+    container_name: offshore-oas-opcua-mock
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    ports:
+      - "4840:4840"
+    environment:
+      PYTHONUNBUFFERED: "1"
+      # CSV-Datei (werte_long.csv) relativ zum Projektordner, per .env oder Shell überschreibbar
+      OPCUA_MOCK_DATEN: ${OPCUA_MOCK_DATEN:-data/opcua/werte_long.csv}
+      # weitere Optionen, z. B. "--geschwindigkeit 5 --start 12:45:00"
+      OPCUA_MOCK_ARGS: ${OPCUA_MOCK_ARGS:-}
+    command: >
+      sh -c 'exec python src/helpers/opcua/mock_opcua_server.py "$$OPCUA_MOCK_DATEN"
+      --endpoint opc.tcp://0.0.0.0:4840/h2mare-mock/ $$OPCUA_MOCK_ARGS'
+    restart: unless-stopped
+
   ollama:
     image: ollama/ollama:latest
     container_name: offshore-oas-ollama

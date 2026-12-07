@@ -188,3 +188,7 @@ def describe_signal(module: str, da_name: str, signal: str) -> dict:
         "signal": key,
         "description": signal_info,
     }
+
+
+# TODO: describe_type() implementieren, um alle Signale eines Typs zu beschreiben
+# TODO: describe_service() implementieren, um alle Services einer MTP zu beschreiben
